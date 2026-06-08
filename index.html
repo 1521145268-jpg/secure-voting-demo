@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="基于 ElGamal、数字签名与零知识证明的安全电子投票教学演示">
+  <title>密票 · 安全电子投票演示</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="密票首页">
+      <span class="brand-mark">密</span>
+      <span>
+        <strong>密票</strong>
+        <small>Secure Ballot Lab</small>
+      </span>
+    </a>
+    <div class="topbar-actions">
+      <span class="system-status"><i></i> 密码系统已就绪</span>
+      <button class="button ghost" id="resetButton" type="button">重置选举</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">CRYPTOGRAPHY COURSE PROJECT · 2026</span>
+        <h1>看不见你的选择，<br><em>看得见每一步验证。</em></h1>
+        <p>选票在本地加密后提交。系统验证投票资格与选票合法性，却无法单独读取任何人的选择。</p>
+        <div class="hero-actions">
+          <button class="button primary" id="startButton" type="button">开始投票</button>
+          <button class="text-button" id="explainButton" type="button">它是如何工作的 <span>↗</span></button>
+        </div>
+      </div>
+      <div class="trust-panel">
+        <div class="trust-heading">
+          <span>本轮可信状态</span>
+          <b id="electionStatus">投票进行中</b>
+        </div>
+        <div class="trust-score">
+          <span id="verifiedCount">0</span><small>/ 10</small>
+          <p>份选票已通过双重验证</p>
+        </div>
+        <div class="trust-lines">
+          <div><span>身份签名</span><b>ECDSA P-256</b></div>
+          <div><span>选票加密</span><b>ElGamal</b></div>
+          <div><span>合法性证明</span><b>OR Proof</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workflow" id="workflow">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">VOTING CONSOLE</span>
+          <h2>投票控制台</h2>
+        </div>
+        <p>选择一个尚未投票的身份，提交一张加密选票。</p>
+      </div>
+
+      <div class="console-grid">
+        <article class="card voter-card">
+          <div class="card-label"><span>01</span> 选择投票身份</div>
+          <div class="select-wrap">
+            <label for="voterSelect">登记选民</label>
+            <select id="voterSelect" aria-label="选择登记选民"></select>
+          </div>
+          <div class="identity-proof">
+            <div class="identity-icon">ID</div>
+            <div>
+              <small>身份凭证</small>
+              <strong id="identityFingerprint">正在生成签名密钥…</strong>
+            </div>
+            <span class="verified-pill">已登记</span>
+          </div>
+        </article>
+
+        <article class="card choice-card">
+          <div class="card-label"><span>02</span> 作出你的选择</div>
+          <div class="choice-options">
+            <button class="choice active" data-vote="1" type="button">
+              <span class="choice-symbol">✓</span>
+              <span><strong>赞成</strong><small>Approve</small></span>
+            </button>
+            <button class="choice" data-vote="0" type="button">
+              <span class="choice-symbol">×</span>
+              <span><strong>反对</strong><small>Reject</small></span>
+            </button>
+          </div>
+          <div class="privacy-note">
+            <span>◈</span>
+            <p><strong>选择不会离开你的设备。</strong><br>提交的是密文与“选择为 0 或 1”的零知识证明。</p>
+          </div>
+        </article>
+
+        <article class="card submit-card">
+          <div class="card-label"><span>03</span> 加密并提交</div>
+          <div class="crypto-preview">
+            <div><small>临时随机数</small><code id="noncePreview">提交时安全生成</code></div>
+            <div><small>公开参数</small><code>p=467 · g=4</code></div>
+          </div>
+          <button class="button primary full" id="castButton" type="button">加密、签名并投票</button>
+          <button class="button soft full" id="demoButton" type="button">一键模拟剩余选票</button>
+          <p class="submit-hint">每个登记身份仅可成功提交一次</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="process-strip" id="explanation">
+      <div class="process-intro">
+        <span class="eyebrow">VERIFIABLE BY DESIGN</span>
+        <h2>隐私与可信，不必二选一</h2>
+      </div>
+      <div class="process-step">
+        <span>1</span>
+        <div><strong>加密</strong><p>选择被转换为 ElGamal 密文。</p></div>
+      </div>
+      <div class="process-step">
+        <span>2</span>
+        <div><strong>证明</strong><p>证明选票只能是 0 或 1，不泄露具体值。</p></div>
+      </div>
+      <div class="process-step">
+        <span>3</span>
+        <div><strong>聚合</strong><p>密文相乘，直接得到总票数密文。</p></div>
+      </div>
+      <div class="process-step">
+        <span>4</span>
+        <div><strong>公开验证</strong><p>所有人都能复核签名、证明和计票。</p></div>
+      </div>
+    </section>
+
+    <section class="audit-section">
+      <div class="section-heading audit-heading">
+        <div>
+          <span class="eyebrow">PUBLIC BULLETIN BOARD</span>
+          <h2>公开审计板</h2>
+        </div>
+        <div class="audit-actions">
+          <span id="ballotSummary">等待第一张选票</span>
+          <button class="button dark" id="tallyButton" type="button" disabled>结束投票并计票</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>选民编号</th>
+              <th>ElGamal 密文 (A, B)</th>
+              <th>数字签名</th>
+              <th>零知识证明</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody">
+            <tr class="empty-row">
+              <td colspan="5">
+                <div class="empty-state"><span>◇</span><strong>审计板还是空的</strong><small>提交选票后，可公开验证的信息会出现在这里。</small></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="result-section hidden" id="resultSection">
+      <div class="result-copy">
+        <span class="eyebrow">FINAL TALLY</span>
+        <h2 id="resultTitle">议案通过</h2>
+        <p>计票只解密聚合结果，没有解密任何一张单独选票。</p>
+      </div>
+      <div class="result-numbers">
+        <div><span id="approveResult">0</span><small>赞成</small></div>
+        <div><span id="rejectResult">0</span><small>反对</small></div>
+        <div><span id="turnoutResult">0%</span><small>投票率</small></div>
+      </div>
+      <div class="result-proof">
+        <span>聚合密文</span>
+        <code id="aggregateCipher">—</code>
+        <b>✓ 已验证</b>
+      </div>
+    </section>
+
+    <section class="log-section">
+      <div class="log-header">
+        <div><span class="terminal-dot"></span><strong>系统事件日志</strong></div>
+        <button id="toggleLogButton" class="text-button" type="button">展开日志</button>
+      </div>
+      <div id="eventLog" class="event-log collapsed"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>安全电子投票系统 · 密码学课程项目</p>
+    <p>龚小凯 · 张韶琰 · 王天鑫 · 张嘉乐</p>
+    <p class="warning">教学演示参数，不用于真实公共选举</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
